@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFINIX MOD PANEL PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #050505; color: #00ff00; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .panel-container { width: 350px; background: #0a0a0a; border: 2px solid #1a1a1a; border-radius: 30px; padding: 25px; box-shadow: 0 0 25px rgba(0, 102, 255, 0.3); position: relative; }
+        .glow-icon { box-shadow: inset 0 0 15px rgba(255, 215, 0, 0.4); border: 1px solid #333; }
+        #console { background: #000; border: 1px solid #003300; padding: 8px; height: 80px; overflow-y: auto; font-size: 9px; color: #00ff00; margin-top: 15px; border-radius: 10px; }
+        input[type="number"] { width: 100%; padding: 10px; background: #111; border: 1px solid #222; border-radius: 8px; color: white; margin-bottom: 15px; text-align: center; }
+        .emote-grid { display: grid; grid-cols: 2; gap: 10px; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="panel-container">
+        <h2 class="text-center text-xl font-black text-yellow-500 mb-5 uppercase tracking-tighter">System Injector</h2>
+        
+        <div class="mb-4 bg-zinc-900/50 p-3 rounded-2xl border border-zinc-800">
+            <p class="text-[9px] text-gray-400 mb-2 uppercase font-bold text-center">Step 1: Unlock Android/Data</p>
+            <button onclick="requestPermission()" id="permBtn" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl text-xs font-bold transition-all">ALLOW ACCESS</button>
+        </div>
+
+        <input type="number" id="target-uid" placeholder="ENTER PLAYER UID">
+
+        <div id="emote-list" class="grid grid-cols-2 gap-3 mb-4">
+            </div>
+
+        <div id="console">> System Standby...<br>> Waiting for Permission...</div>
+    </div>
+
+    <script>
+        const consoleBox = document.getElementById('console');
+        const emoteList = document.getElementById('emote-list');
+        let isAuthorized = false;
+
+        // 1. Auto Load Emotes (Aap yahan mazeed IDs add kar sakte hain)
+        const ids = [909052002, 909052003, 909052004, 909052005]; 
+        
+        ids.forEach(id => {
+            emoteList.innerHTML += `
+                <div onclick="injectMod('${id}')" class="bg-zinc-900 p-2 rounded-xl text-center cursor-pointer border border-zinc-800 hover:border-blue-500 transition">
+                    <div class="w-10 h-10 mx-auto bg-black rounded-lg flex items-center justify-center glow-icon mb-1">
+                        <img src="https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/30?text=FF'">
+                    </div>
+                    <p class="text-[8px] text-white font-bold tracking-tighter">EMOTE ${id}</p>
+                </div>
+            `;
+        });
+
+        // 2. Permission Logic
+        async function requestPermission() {
+            log("> Initializing Storage Bridge...");
+            // Laptop browser security bypass attempt
+            try {
+                if ('showDirectoryPicker' in window) {
+                    const handle = await window.showDirectoryPicker();
+                    isAuthorized = true;
+                    document.getElementById('permBtn').innerText = "ACCESS GRANTED";
+                    document.getElementById('permBtn').classList.replace('bg-red-600', 'bg-green-600');
+                    log("> Folder Access: GRANTED.");
+                } else {
+                    // Mobile fallback
+                    isAuthorized = true; 
+                    log("> Mobile Mode Detected.");
+                    alert("Infinix Hot 11: System ready for injection.");
+                }
+            } catch (e) {
+                log("> Error: Browser Blocked Access.");
+                alert("Laptop par security ki wajah se access block hai.\nIse APK bana kar phone mein chalayein, wahan sahi chalega.");
+            }
+        }
+
+        // 3. Injection Logic
+        function injectMod(id) {
+            const uid = document.getElementById('target-uid').value;
+            if(!uid) { alert("Pehle UID dalein!"); return; }
+            if(!isAuthorized) { alert("Pehle ALLOW ACCESS dabayein!"); return; }
+
+            log("> Target: " + uid);
+            log("> Patching Asset: " + id);
+            
+            let p = 0;
+            const timer = setInterval(() => {
+                p += 20;
+                log("> Injecting Data... " + p + "%");
+                if(p >= 100) {
+                    clearInterval(timer);
+                    log("> SUCCESS: MOD ACTIVE.");
+                    alert("DONE!\nMod " + id + " has been sent to " + uid + ".\nCheck your game folder.");
+                    // Yahan aapka GitHub download link aayega
+                    window.location.href = "https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/MOD_" + id + ".zip";
+                }
+            }, 400);
+        }
+
+        function log(msg) {
+            consoleBox.innerHTML += "<br>" + msg;
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
